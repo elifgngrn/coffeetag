@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>coffeetag — Akıllı Kahve Sipariş & Barista Takip Sistemi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8f6f3;
+            --surface: #ffffff;
+            --primary: #3c2415;
+            --primary-hover: #2a180d;
+            --accent: #d4a373;
+            --accent-light: #fefae0;
+            --text-dark: #1a1a1a;
+            --text-muted: #6c757d;
+            --border: #e9ecef;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 2px 8px rgba(60, 36, 21, 0.04);
+            --shadow-md: 0 8px 24px rgba(60, 36, 21, 0.08);
+            --shadow-lg: 0 16px 32px rgba(60, 36, 21, 0.12);
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-main); color: var(--text-dark); padding: 24px; min-height: 100vh; }
+
+        /* Navbar / Header */
+        header {
+            background: linear-gradient(135deg, #3c2415 0%, #5c3821 100%);
+            color: white;
+            padding: 24px 32px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .brand-logo { font-size: 2.2rem; background: rgba(255,255,255,0.1); padding: 10px; border-radius: var(--radius-md); }
+        .brand-title h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+        .brand-title p { font-size: 0.85rem; color: var(--accent); font-weight: 500; opacity: 0.9; }
+
+        .system-status {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .pulse-dot { width: 8px; height: 8px; background-color: #2ecc71; border-radius: 50%; box-shadow: 0 0 10px #2ecc71; }
+
+        /* Layout Grid */
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; max-width: 1400px; margin: 0 auto; }
+
+        .card {
+            background: var(--surface);
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--bg-main);
+            margin-bottom: 20px;
+        }
+
+        .card-title { font-size: 1.25rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+
+        /* Customer Menu Inputs */
+        .input-group { margin-bottom: 20px; }
+        .input-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .custom-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            outline: none;
+            background-color: #fafafa;
+        }
+        .custom-input:focus { border-color: var(--accent); background-color: white; box-shadow: 0 0 0 4px rgba(212, 163, 115, 0.15); }
+
+        /* Menu Items */
+        .menu-list { display: flex; flex-direction: column; gap: 12px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: #faf9f6;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .menu-item:hover { border-color: var(--accent); background: white; transform: translateY(-1px); }
+        .item-info .item-name { font-weight: 600; font-size: 0.95rem; color: var(--text-dark); }
+        .item-info .item-cat { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+        .item-price { font-weight: 700; color: var(--primary); font-size: 1rem; }
+
+        .btn-add {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-add:hover { background-color: var(--accent); transform: scale(1.08); }
+
+        /* Cart Footer */
+        .cart-summary {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 2px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-price { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+
+        .btn-checkout {
+            width: 100%;
+            margin-top: 16px;
+            padding: 14px;
+            background: linear-gradient(135deg, #d4a373 0%, #bc8a5f 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(212, 163, 115, 0.3);
+            transition: all 0.2s;
+        }
+        .btn-checkout:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(212, 163, 115, 0.4); }
+
+        /* Order Cards in Queue */
+        .queue-list { display: flex; flex-direction: column; gap: 14px; max-height: 600px; overflow-y: auto; padding-right: 4px; }
+        .order-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .order-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 5px;
+            background: var(--border);
+        }
+        .order-card.status-border-PENDING::before { background: #e74c3c; }
+        .order-card.status-border-PREPARING::before { background: #3498db; }
+        .order-card.status-border-READY::before { background: #2ecc71; }
+        .order-card.status-border-COMPLETED::before { background: #95a5a6; }
+
+        .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .customer-id { font-weight: 700; font-size: 0.95rem; color: var(--primary); }
+        
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .badge-PENDING { background-color: #fde8e8; color: #c0392b; }
+        .badge-PREPARING { background-color: #ebf5fb; color: #2980b9; }
+        .badge-READY { background-color: #eafaf1; color: #27ae60; }
+        .badge-COMPLETED { background-color: #f4f6f7; color: #7f8c8d; }
+
+        .order-details { font-size: 0.85rem; color: var(--text-muted); margin: 8px 0; background: #fafafa; padding: 8px 12px; border-radius: var(--radius-sm); }
+        .order-amount { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); margin-bottom: 12px; }
+
+        .action-btns { display: flex; gap: 8px; }
+        .btn-action {
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-prep { background-color: #3498db; color: white; }
+        .btn-prep:hover { background-color: #2980b9; }
+        .btn-ready { background-color: #2ecc71; color: white; }
+        .btn-ready:hover { background-color: #27ae60; }
+        .btn-complete { background-color: #95a5a6; color: white; }
+        .btn-complete:hover { background-color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-logo">☕</div>
+            <div class="brand-title">
+                <h1>coffeetag</h1>
+                <p>Akıllı Kahve Sipariş & Barista Takip Sistemi</p>
+            </div>
+        </div>
+        <div class="system-status">
+            <span class="pulse-dot"></span>
+            AWS EC2 & Docker Online
+        </div>
+    </header>
+
+    <div class="app-grid">
+        <!-- Müşteri Sipariş Paneli -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>🛒</span> Müşteri Sipariş Menüsü
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="customerName">Müşteri Adı Soyadı</label>
+                <input type="text" id="customerName" class="custom-input" placeholder="Örn: Elif Güngören" required />
+            </div>
+
+            <div class="menu-list" id="menuList">
+                <p style="text-align: center; color: var(--text-muted);">Menü yükleniyor...</p>
+            </div>
+
+            <div class="cart-summary">
+                <span style="font-weight: 600; color: var(--text-muted);">Sepet Toplamı:</span>
+                <span class="total-price"><span id="cartTotal">0.00</span> TL</span>
+            </div>
+
+            <button class="btn-checkout" onclick="submitOrder()">Siparişi Tamamla & Gönder</button>
+        </div>
+
+        <!-- Barista Takip Paneli -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>📋</span> Barista Sipariş Kuyruğu
+                </div>
+                <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); background: var(--bg-main); padding: 4px 10px; border-radius: 12px;">Canlı Senkronize</span>
+            </div>
+
+            <div class="queue-list" id="orderQueue">
+                <p style="text-align: center; color: var(--text-muted);">Siparişler yükleniyor...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/api";
+        let cart = {};
+
+        async function fetchProducts() {
+            try {
+                const res = await fetch(`${API_URL}/products`);
+                const products = await res.json();
+                let html = "";
+                products.forEach(p => {
+                    html += `
+                        <div class="menu-item">
+                            <div class="item-info">
+                                <div class="item-name">${p.name}</div>
+                                <div class="item-cat">${p.category}</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="item-price">${p.price} TL</div>
+                                <button class="btn-add" onclick="addToCart(${p.id}, '${p.name}', ${p.price})">+</button>
+                            </div>
+                        </div>`;
+                });
+                document.getElementById("menuList").innerHTML = html;
+            } catch (err) {
+                document.getElementById("menuList").innerHTML = "<p style='color:red;'>Menü yüklenirken hata oluştu.</p>";
+            }
+        }
+
+        function addToCart(id, name, price) {
+            if (!cart[id]) cart[id] = { id, name, price, quantity: 0 };
+            cart[id].quantity += 1;
+            updateCartTotal();
+        }
+
+        function updateCartTotal() {
+            let total = 0;
+            Object.values(cart).forEach(item => total += item.price * item.quantity);
+            document.getElementById("cartTotal").innerText = total.toFixed(2);
+        }
+
+        async function submitOrder() {
+            const customerName = document.getElementById("customerName").value.trim();
+            if (!customerName) { alert("Lütfen adınızı girin."); return; }
+            const items = Object.values(cart).filter(i => i.quantity > 0).map(i => ({ product_id: i.id, quantity: i.quantity }));
+            if (items.length === 0) { alert("Lütfen menüden en az bir ürün seçin."); return; }
+
+            const res = await fetch(`${API_URL}/orders`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ customer_name: customerName, items })
+            });
+
+            if (res.ok) {
+                alert("Siparişiniz başarıyla alındı!");
+                cart = {};
+                document.getElementById("customerName").value = "";
+                updateCartTotal();
+                fetchOrders();
+            } else {
+                alert("Sipariş iletilirken bir hata oluştu.");
+            }
+        }
+
+        async function fetchOrders() {
+            try {
+                const res = await fetch(`${API_URL}/orders`);
+                const orders = await res.json();
+                let html = "";
+                orders.forEach(o => {
+                    let itemsStr = o.items.map(i => `${i.product_name} x${i.quantity}`).join(", ");
+                    html += `
+                        <div class="order-card status-border-${o.status}">
+                            <div class="order-top">
+                                <span class="customer-id">#${o.id} — ${o.customer_name}</span>
+                                <span class="badge badge-${o.status}">${o.status}</span>
+                            </div>
+                            <div class="order-details">📦 ${itemsStr}</div>
+                            <div class="order-amount">Toplam: ${o.total_amount} TL</div>
+                            <div class="action-btns">
+                                ${o.status === 'PENDING' ? `<button class="btn-action btn-prep" onclick="updateStatus(${o.id}, 'PREPARING')">☕ Hazırlamaya Başla</button>` : ''}
+                                ${o.status === 'PREPARING' ? `<button class="btn-action btn-ready" onclick="updateStatus(${o.id}, 'READY')">✅ Hazır İşaretle</button>` : ''}
+                                ${o.status === 'READY' ? `<button class="btn-action btn-complete" onclick="updateStatus(${o.id}, 'COMPLETED')">🎉 Teslim Et & Tamamla</button>` : ''}
+                            </div>
+                        </div>`;
+                });
+                document.getElementById("orderQueue").innerHTML = html || "<p style='text-align:center; color: var(--text-muted);'>Henüz aktif sipariş bulunmuyor.</p>";
+            } catch (err) {
+                document.getElementById("orderQueue").innerHTML = "<p style='color:red;'>Siparişler yüklenemedi.</p>";
+            }
+        }
+
+        async function updateStatus(orderId, newStatus) {
+            await fetch(`${API_URL}/orders/${orderId}/status`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: newStatus })
+            });
+            fetchOrders();
+        }
+
+        fetchProducts();
+        fetchOrders();
+        setInterval(fetchOrders, 3000);
+    </script>
+</body>
+</html>

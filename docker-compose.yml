@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: coffeetag_db
+    restart: always
+    environment:
+      POSTGRES_DB: coffeetag_db
+      POSTGRES_USER: coffeetag_user
+      POSTGRES_PASSWORD: coffeetag_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - coffee_bridge_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coffeetag_user -d coffeetag_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: coffeetag_backend
+    restart: always
+    environment:
+      DB_HOST: db
+      DB_NAME: coffeetag_db
+      DB_USER: coffeetag_user
+      DB_PASS: coffeetag_pass
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - coffee_bridge_network
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: coffeetag_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - coffee_bridge_network
+
+networks:
+  coffee_bridge_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
