@@ -1,388 +1,349 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>coffeetag — Akıllı Kahve Sipariş & Barista Takip Sistemi</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-main: #f8f6f3;
-            --surface: #ffffff;
-            --primary: #3c2415;
-            --primary-hover: #2a180d;
-            --accent: #d4a373;
-            --accent-light: #fefae0;
-            --text-dark: #1a1a1a;
-            --text-muted: #6c757d;
-            --border: #e9ecef;
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
-            --shadow-sm: 0 2px 8px rgba(60, 36, 21, 0.04);
-            --shadow-md: 0 8px 24px rgba(60, 36, 21, 0.08);
-            --shadow-lg: 0 16px 32px rgba(60, 36, 21, 0.12);
-        }
-
-        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg-main); color: var(--text-dark); padding: 24px; min-height: 100vh; }
-
-        /* Navbar / Header */
-        header {
-            background: linear-gradient(135deg, #3c2415 0%, #5c3821 100%);
-            color: white;
-            padding: 24px 32px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-md);
-            margin-bottom: 28px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .brand { display: flex; align-items: center; gap: 14px; }
-        .brand-logo { font-size: 2.2rem; background: rgba(255,255,255,0.1); padding: 10px; border-radius: var(--radius-md); }
-        .brand-title h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
-        .brand-title p { font-size: 0.85rem; color: var(--accent); font-weight: 500; opacity: 0.9; }
-
-        .system-status {
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(8px);
-            padding: 8px 16px;
-            border-radius: 30px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .pulse-dot { width: 8px; height: 8px; background-color: #2ecc71; border-radius: 50%; box-shadow: 0 0 10px #2ecc71; }
-
-        /* Layout Grid */
-        .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; max-width: 1400px; margin: 0 auto; }
-
-        .card {
-            background: var(--surface);
-            padding: 28px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 16px;
-            border-bottom: 2px solid var(--bg-main);
-            margin-bottom: 20px;
-        }
-
-        .card-title { font-size: 1.25rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
-
-        /* Customer Menu Inputs */
-        .input-group { margin-bottom: 20px; }
-        .input-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-        .custom-input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid var(--border);
-            border-radius: var(--radius-md);
-            font-size: 0.95rem;
-            transition: all 0.2s;
-            outline: none;
-            background-color: #fafafa;
-        }
-        .custom-input:focus { border-color: var(--accent); background-color: white; box-shadow: 0 0 0 4px rgba(212, 163, 115, 0.15); }
-
-        /* Menu Items */
-        .menu-list { display: flex; flex-direction: column; gap: 12px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
-        .menu-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 16px;
-            background: #faf9f6;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border);
-            transition: all 0.2s;
-        }
-        .menu-item:hover { border-color: var(--accent); background: white; transform: translateY(-1px); }
-        .item-info .item-name { font-weight: 600; font-size: 0.95rem; color: var(--text-dark); }
-        .item-info .item-cat { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
-        .item-price { font-weight: 700; color: var(--primary); font-size: 1rem; }
-
-        .btn-add {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            font-weight: 700;
-            font-size: 1.2rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-        .btn-add:hover { background-color: var(--accent); transform: scale(1.08); }
-
-        /* Cart Footer */
-        .cart-summary {
-            margin-top: 24px;
-            padding-top: 16px;
-            border-top: 2px dashed var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .total-price { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
-
-        .btn-checkout {
-            width: 100%;
-            margin-top: 16px;
-            padding: 14px;
-            background: linear-gradient(135deg, #d4a373 0%, #bc8a5f 100%);
-            color: white;
-            border: none;
-            border-radius: var(--radius-md);
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(212, 163, 115, 0.3);
-            transition: all 0.2s;
-        }
-        .btn-checkout:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(212, 163, 115, 0.4); }
-
-        /* Order Cards in Queue */
-        .queue-list { display: flex; flex-direction: column; gap: 14px; max-height: 600px; overflow-y: auto; padding-right: 4px; }
-        .order-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 16px;
-            box-shadow: var(--shadow-sm);
-            transition: all 0.2s;
-            position: relative;
-            overflow: hidden;
-        }
-        .order-card::before {
-            content: '';
-            position: absolute;
-            left: 0; top: 0; bottom: 0;
-            width: 5px;
-            background: var(--border);
-        }
-        .order-card.status-border-PENDING::before { background: #e74c3c; }
-        .order-card.status-border-PREPARING::before { background: #3498db; }
-        .order-card.status-border-READY::before { background: #2ecc71; }
-        .order-card.status-border-COMPLETED::before { background: #95a5a6; }
-
-        .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .customer-id { font-weight: 700; font-size: 0.95rem; color: var(--primary); }
-        
-        .badge {
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-        .badge-PENDING { background-color: #fde8e8; color: #c0392b; }
-        .badge-PREPARING { background-color: #ebf5fb; color: #2980b9; }
-        .badge-READY { background-color: #eafaf1; color: #27ae60; }
-        .badge-COMPLETED { background-color: #f4f6f7; color: #7f8c8d; }
-
-        .order-details { font-size: 0.85rem; color: var(--text-muted); margin: 8px 0; background: #fafafa; padding: 8px 12px; border-radius: var(--radius-sm); }
-        .order-amount { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); margin-bottom: 12px; }
-
-        .action-btns { display: flex; gap: 8px; }
-        .btn-action {
-            padding: 8px 14px;
-            border-radius: var(--radius-sm);
-            border: none;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn-prep { background-color: #3498db; color: white; }
-        .btn-prep:hover { background-color: #2980b9; }
-        .btn-ready { background-color: #2ecc71; color: white; }
-        .btn-ready:hover { background-color: #27ae60; }
-        .btn-complete { background-color: #95a5a6; color: white; }
-        .btn-complete:hover { background-color: #7f8c8d; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>coffeetag — Sipariş ve barista yönetimi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#F8F7F4;--surface:#fff;--line:#E6E4DF;--ink:#292722;--muted:#77756f;--espresso:#2C1E16;--copper:#B4693E;--amber:#936018;--amber-bg:#FBF1DE;--blue:#315F83;--blue-bg:#E9F1F7;--green:#26714B;--green-bg:#E8F3EC;--neutral:#656762;--neutral-bg:#EFF0ED;--red:#A64640;--red-bg:#F9EAE8;--shadow:0 8px 24px #251f190b;--mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);min-height:100vh}button,input{font:inherit}button{cursor:pointer}svg{display:block;flex:none}.mono,.price,.kpi-value,.order-id,.latency{font-family:var(--mono);font-variant-numeric:tabular-nums}
+    .topnav{height:76px;position:sticky;top:0;z-index:20;background:#ffffffd6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #E5E7EB;display:grid;grid-template-columns:minmax(220px,1fr) auto minmax(210px,1fr);align-items:center;padding:0 clamp(16px,3vw,48px);gap:16px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}.brandmark{width:35px;height:35px;border-radius:9px;background:var(--espresso);color:#fff;display:grid;place-items:center}.brand-name{display:block;font-size:16px;line-height:1;font-weight:750;letter-spacing:-.05em;color:var(--espresso)}.brand-meta{display:flex;align-items:center;gap:7px;margin-top:6px}.version{font:9px var(--mono);color:#77736d}.brand-divider{height:11px;width:1px;background:var(--line)}.architecture{font-size:9px;font-weight:700;letter-spacing:.07em;color:var(--copper);text-transform:uppercase;white-space:nowrap}
+    .tabs{height:100%;display:flex;align-items:stretch;gap:4px;overflow:auto}.tab{position:relative;display:flex;align-items:center;gap:8px;padding:0 12px;color:#77756f;border:0;background:transparent;font-size:11px;font-weight:650;white-space:nowrap;transition:color .18s,background .18s}.tab svg{color:#85827c}.tab:hover{color:var(--espresso);background:#f8f7f4}.tab.active{color:var(--espresso)}.tab.active svg{color:var(--copper)}.tab.active:after{content:'';position:absolute;height:2px;background:var(--copper);left:12px;right:12px;bottom:0;border-radius:2px 2px 0 0}.system-status{justify-self:end;display:flex;align-items:center;gap:11px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;min-height:39px}.telemetry-state{display:flex;align-items:center;gap:7px;font:600 9px var(--mono);color:var(--green);white-space:nowrap}.system-status.offline .telemetry-state{color:var(--red)}.pulse-dot{width:7px;height:7px;border-radius:50%;background:#40a66e;box-shadow:0 0 0 0 #40a66e4c;animation:pulse 1.8s infinite}.system-status.offline .pulse-dot{background:#c85850;box-shadow:none;animation:none}.telemetry-divider{height:16px;width:1px;background:var(--line)}.latency{font-size:9px;color:#74716b;white-space:nowrap}@keyframes pulse{70%{box-shadow:0 0 0 7px #40a66e00}100%{box-shadow:0 0 0 0 #40a66e00}}
+    .shell{max-width:1480px;margin:auto;padding:31px clamp(16px,3vw,48px) 56px}.view{display:none}.view.active{display:block;animation:enter .2s ease}@keyframes enter{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:21px}.eyebrow{color:var(--copper);font-size:9px;font-weight:750;letter-spacing:.14em;margin-bottom:6px}.page-heading h1{font-size:23px;line-height:1.2;letter-spacing:-.045em;color:var(--espresso);margin:0}.page-heading p{margin:6px 0 0;color:var(--muted);font-size:11px}.heading-meta{display:flex;align-items:center;gap:8px;color:var(--muted);font:9px var(--mono);white-space:nowrap}.live-mini{width:6px;height:6px;background:#43a36c;border-radius:50%}.grid{display:grid;grid-template-columns:minmax(310px,.88fr) minmax(390px,1.32fr);gap:16px;align-items:start}.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);min-width:0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:15px;border-bottom:1px solid #efede9}.card-head h2{font-size:12px;color:var(--espresso);margin:0;font-weight:700}.title-icon{width:27px;height:27px;display:grid;place-items:center;background:#F5E9E1;color:var(--copper);border-radius:7px}.card-title{display:flex;align-items:center;gap:8px;color:var(--espresso);font-size:12px;font-weight:700;margin:0}.microcopy{font:9px var(--mono);color:var(--muted)}.subtle{font-size:10px;color:var(--muted)}.label{display:block;font-size:10px;font-weight:650;color:#55534e;margin:0 0 6px}.input{width:100%;border:1px solid #dedbd5;background:#fff;border-radius:8px;padding:10px 12px;outline:none;transition:.18s}.input:focus{border-color:#c88963;box-shadow:0 0 0 3px #b4693e1a}.menu-list,.queue-list{display:flex;flex-direction:column;gap:8px}.menu-list{max-height:420px;overflow:auto;padding-right:2px;margin-top:13px}.menu-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #eeece8;background:#fff;border-radius:9px;padding:10px 11px;transition:.16s}.menu-item:hover{border-color:#d9b69f;background:#fffdfb;transform:translateY(-1px)}.item-info{display:flex;align-items:center;gap:9px;min-width:0}.item-glyph{width:29px;height:29px;display:grid;place-items:center;border-radius:7px;background:#f5f3ef;color:#877d72}.item-name{font-weight:650;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-cat{font-size:9px;color:var(--muted);margin-top:2px}.item-right{display:flex;align-items:center;gap:10px}.price{font-size:10px;font-weight:600;color:var(--espresso);white-space:nowrap}.btn{border:1px solid transparent;border-radius:7px;padding:9px 12px;font-size:10px;font-weight:650;transition:transform .15s,background .15s,box-shadow .15s}.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px)}.btn-primary,.btn-add{background:var(--espresso);color:#fff}.btn-primary:hover,.btn-add:hover{background:#493426;box-shadow:0 4px 12px #2c1e1620}.btn-add{width:29px;height:29px;padding:0;display:grid;place-items:center;border-radius:7px}.checkout{width:100%;margin-top:12px;padding:11px}.summary{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:15px;padding-top:13px;color:var(--muted);font-size:10px;font-weight:600}.summary strong{font-size:17px;color:var(--espresso)}.queue-list{max-height:670px;overflow:auto}.order-card{position:relative;border:1px solid var(--line);border-radius:10px;padding:13px 13px 12px 16px;overflow:hidden;background:#fff}.order-card:before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:#c9c7c1}.order-card.pending:before{background:#c18a34}.order-card.preparing:before{background:#5487ad}.order-card.ready:before{background:#51906b}.order-card.completed:before{background:#8a8d88}.order-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.order-customer{display:flex;align-items:center;gap:7px;min-width:0}.order-id{color:#635c54;font-size:9px;font-weight:600;background:#f5f3f0;border:1px solid #ebe8e2;padding:4px 6px;border-radius:5px;white-space:nowrap}.customer-id{font-weight:700;color:#35312c;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:4px 7px;font-size:9px;font-weight:700;white-space:nowrap}.badge-PENDING{background:var(--amber-bg);color:var(--amber)}.badge-PREPARING{background:var(--blue-bg);color:var(--blue)}.badge-READY{background:var(--green-bg);color:var(--green)}.badge-COMPLETED{background:var(--neutral-bg);color:var(--neutral)}.badge-CANCELLED{background:var(--red-bg);color:var(--red)}.order-details{font-size:10px;color:#716f69;margin:9px 0 7px;background:#faf9f7;border-radius:6px;padding:7px 9px}.order-bottom{display:flex;align-items:center;justify-content:space-between;gap:9px}.order-amount{font:600 9px var(--mono);color:#4e4943}.actions{display:flex;flex-wrap:wrap;gap:6px}.btn-small{font-size:9px;padding:6px 8px}.btn-prep{background:var(--blue-bg);color:var(--blue);border-color:#d9e7f0}.btn-ready{background:var(--green-bg);color:var(--green);border-color:#d5e9db}.btn-complete{background:var(--neutral-bg);color:var(--neutral);border-color:#e2e4df}
+    .tracking{margin-top:16px;border:1px solid #e9d8cc;border-radius:11px;background:linear-gradient(125deg,#fcf7f2,#fff);padding:14px;overflow:hidden}.tracking.ready{background:linear-gradient(125deg,#f3f8f4,#fff);border-color:#d9e9dc}.tracking-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.tracking h3{margin:0 0 4px;color:var(--espresso);font-size:11px}.tracking p{margin:0;color:var(--muted);font-size:9px}.brew-scene{height:105px;display:flex;align-items:center;justify-content:center;position:relative;margin:5px auto 0}.cup{width:74px;height:56px;position:relative;border:3px solid #76523d;border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(#b4693e 0 0) top/100% 11px no-repeat;animation:brew 2.8s ease-in-out infinite}.cup:after{content:'';position:absolute;right:-17px;top:8px;width:15px;height:23px;border:3px solid #76523d;border-left:0;border-radius:0 12px 12px 0}.saucer{position:absolute;width:105px;height:7px;border-radius:50%;background:#b99a82;bottom:10px}.steam{position:absolute;width:8px;height:28px;border-radius:50%;border-left:2px solid var(--copper);top:10px;opacity:0;animation:steam 1.8s ease-in-out infinite}.steam.s2{margin-left:20px;animation-delay:.5s}.steam.s3{margin-left:-20px;animation-delay:1s}@keyframes steam{0%{opacity:0;transform:translateY(12px) scale(.7)}40%{opacity:.8}100%{opacity:0;transform:translateY(-14px) scale(1.2)}}@keyframes brew{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}.progress{display:flex;gap:5px;margin-top:10px}.progress span{height:4px;flex:1;border-radius:3px;background:#e8e5df}.progress span.done{background:var(--copper)}.celebrate{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--green-bg);color:var(--green)}
+    .espresso-machine{width:116px;height:82px;position:relative;z-index:1}.brew-ring{position:absolute;right:calc(50% - 65px);top:5px;width:31px;height:31px;transform:rotate(-90deg)}.brew-ring circle{fill:none;stroke:#e8e0d8;stroke-width:2}.brew-ring .ring-progress{stroke:var(--copper);stroke-dasharray:72;stroke-dashoffset:42;stroke-linecap:round;animation:ring 2.5s linear infinite}@keyframes ring{to{stroke-dashoffset:0}}.steam-path{stroke:#B4693E;stroke-width:1.75;stroke-linecap:round;opacity:.15;animation:flow 1.9s ease-in-out infinite}@keyframes flow{0%{opacity:0;transform:translateY(8px)}45%{opacity:.85}100%{opacity:0;transform:translateY(-8px)}}.ready-mark{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:var(--green-bg);color:var(--green)}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:14px}.kpi{position:relative;background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px;box-shadow:var(--shadow);min-width:0}.kpi-icon{position:absolute;right:13px;top:13px;width:29px;height:29px;display:grid;place-items:center;border-radius:7px;background:#f5f3ef;color:#8b8176}.kpi-label{font-size:9px;color:var(--muted);font-weight:650;padding-right:28px}.kpi-value{font-size:15px;font-weight:600;color:var(--espresso);margin-top:10px;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stats-grid{display:grid;grid-template-columns:.82fr 1.45fr;gap:14px}.distribution{display:flex;height:11px;border-radius:3px;overflow:hidden;background:#eeeae4;margin:16px 0 10px}.distribution .done{background:#53876a;transition:width .4s}.distribution .active{background:#c28a40;transition:width .4s}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:9px;color:var(--muted)}.legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px}.revenue-line{margin-top:13px}.revenue-label{display:flex;justify-content:space-between;gap:10px;font-size:9px;color:#696761;margin-bottom:5px}.revenue-track{height:4px;background:#efede8;border-radius:4px;overflow:hidden}.revenue-track span{display:block;height:100%;width:0;background:#57876d;border-radius:4px;transition:width .4s}.revenue-line.pending .revenue-track span{background:#c28a40}table{border-collapse:collapse;width:100%;font-size:10px}.table-wrap{overflow:auto}th,td{text-align:left;border-bottom:1px solid #efede9;padding:10px 8px;white-space:nowrap}th{color:#85827b;font-size:8px;text-transform:uppercase;letter-spacing:.06em}td{color:#4c4943}td:last-child,th:last-child{text-align:right}.profile-top{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.profile-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0 9px}.profile-kpi{background:#fbfaf8;border:1px solid var(--line);border-radius:9px;padding:12px}.profile-kpi strong{display:block;font-size:13px;color:var(--espresso);margin-top:5px}.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:10px}.empty svg{margin:0 auto 7px;color:#89847c}.toast{position:fixed;right:20px;bottom:20px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--copper);color:var(--ink);padding:11px 14px;border-radius:8px;box-shadow:0 12px 35px #27211b20;z-index:30;font-size:10px}.toast svg{display:inline-block;vertical-align:middle;margin-right:7px;color:var(--green)}.hidden{display:none!important}:focus-visible{outline:3px solid #b4693e55;outline-offset:2px}
+    @media(max-width:1080px){.topnav{grid-template-columns:auto 1fr auto;gap:8px;padding:0 14px}.architecture{display:none}.tab{padding:0 8px;font-size:10px}.system-status{gap:8px;padding:7px}.grid{grid-template-columns:minmax(280px,.9fr) minmax(350px,1.1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:780px){.topnav{height:auto;min-height:66px;grid-template-columns:1fr auto;padding:9px 14px}.brand{grid-column:1;grid-row:1}.system-status{grid-column:2;grid-row:1}.tabs{grid-column:1/-1;grid-row:2;height:39px;margin:0 -4px -4px}.shell{padding:23px 14px 42px}.grid,.stats-grid{grid-template-columns:1fr}.card{padding:17px}.page-heading h1{font-size:20px}}
+    @media(max-width:480px){.brandmark{width:31px;height:31px}.brand-name{font-size:14px}.version{font-size:8px}.telemetry-state{font-size:8px}.latency{font-size:8px}.telemetry-divider{height:13px}.tab{font-size:9px;padding:0 7px;gap:5px}.tab svg{width:15px;height:15px}.page-heading{align-items:flex-start;flex-direction:column;gap:7px}.heading-meta{align-self:flex-end}.kpis{gap:7px}.kpi{padding:11px}.kpi-value{font-size:12px}.profile-kpis{grid-template-columns:1fr}.order-top{align-items:flex-start}.order-bottom{align-items:flex-start;flex-direction:column}.actions{width:100%}.btn-small{flex:1;justify-content:center}}
+    html{font-size:16px}body{font-size:16px}.topnav{height:88px;grid-template-columns:minmax(285px,1fr) auto minmax(215px,1fr);padding:0 clamp(20px,3vw,44px)}.brand{gap:13px}.brandmark{width:48px;height:48px;flex:none;overflow:visible}.brand-name{font-size:1.6rem;font-weight:800;letter-spacing:-.03em}.brand-meta{margin-top:4px}.brand-subtitle{font-size:.78rem;color:#77756f;font-weight:500;letter-spacing:0;text-transform:none}.version,.brand-divider,.architecture{display:none}.shell{max-width:1440px;padding:36px clamp(20px,3vw,44px) 60px}.page-heading{margin-bottom:25px}.eyebrow{font-size:.78rem;letter-spacing:.04em;text-transform:none}.page-heading h1{font-size:1.9rem;letter-spacing:-.035em}.page-heading p{font-size:.95rem}.heading-meta{font: .82rem var(--sans)}.card{padding:26px;border-radius:10px;box-shadow:0 2px 9px #251f1908}.card-head{padding-bottom:17px;margin-bottom:19px}.card-head h2,.card-title{font-size:1.25rem}.title-icon{width:34px;height:34px;border-radius:6px}.microcopy,.subtle{font: .85rem var(--sans);color:var(--muted)}.label{font-size:.95rem;margin-bottom:8px}.input{padding:12px 16px;font-size:1rem;border-radius:6px}.menu-list{gap:10px;margin-top:16px}.menu-item{padding:14px 15px;border-radius:7px}.item-glyph{width:36px;height:36px}.item-name{font-size:1.07rem;font-weight:600}.item-cat{font-size:.82rem}.item-right{gap:13px}.price{font-size:1.1rem}.btn{padding:12px 20px;font-size:1rem;border-radius:6px}.btn-add{width:40px;height:40px;padding:0}.checkout{margin-top:15px;padding:13px}.summary{font-size:.95rem;padding-top:16px}.summary strong{font-size:1.5rem}.queue-list{gap:10px}.order-card{padding:16px 16px 15px 18px;border-radius:7px}.order-id{font-size:.8rem;padding:5px 7px;border-radius:4px}.customer-id{font-size:1rem}.badge{font-size:.8rem;padding:6px 8px;border-radius:4px}.order-details{font-size:.9rem;padding:9px 11px}.order-amount{font-size:.88rem}.btn-small{font-size:.9rem;padding:10px 14px}.tracking{padding:17px;border-radius:8px;box-shadow:none}.tracking h3{font-size:1.05rem}.tracking p{font-size:.9rem}.brew-scene{height:112px}.kpis{gap:13px;margin-bottom:17px}.kpi{padding:19px;border-radius:8px;box-shadow:none}.kpi-label{font-size:.9rem}.kpi-value{font-size:1.25rem}.kpi-icon{width:34px;height:34px;border-radius:6px}.stats-grid{gap:17px}.card-head .microcopy{font-size:.8rem}.legend{font-size:.82rem}.revenue-label{font-size:.9rem}.profile-kpis{gap:12px}.profile-kpi{padding:15px;border-radius:7px}.profile-kpi .subtle{font-size:.85rem}.profile-kpi strong{font-size:1.05rem}.profile-note{font-size:.82rem}.empty{font-size:.95rem}.toast{font-size:.95rem;border-radius:6px;box-shadow:0 4px 12px #27211b12}
+    @media(max-width:1080px){.topnav{grid-template-columns:minmax(240px,1fr) auto minmax(190px,auto);padding:0 18px}.brand-name{font-size:1.45rem}.brand-subtitle{font-size:.72rem}.tab{font-size:.82rem;padding:0 8px}.system-status{gap:8px;padding:8px}.shell{padding:30px 22px 50px}}
+    @media(max-width:780px){.topnav{height:auto;min-height:72px;grid-template-columns:1fr auto;padding:10px 16px}.brand{grid-column:1;grid-row:1}.brand-name{font-size:1.4rem}.brandmark{width:44px;height:44px}.system-status{grid-column:2;grid-row:1}.tabs{grid-column:1/-1;grid-row:2;height:45px}.tab{font-size:.78rem;padding:0 10px}.shell{padding:25px 16px 44px}.grid,.stats-grid{grid-template-columns:1fr}.card{padding:23px}.page-heading h1{font-size:1.65rem}.page-heading p{font-size:.9rem}}
+    @media(max-width:480px){.brandmark{width:40px;height:40px}.brand-name{font-size:1.22rem}.brand-subtitle{font-size:.68rem}.system-status{gap:6px;padding:7px;font-size:.7rem}.telemetry-state,.latency{font-size:.66rem}.tab{font-size:.7rem;padding:0 7px;gap:5px}.tab svg{width:15px;height:15px}.shell{padding:20px 12px 35px}.card{padding:18px}.page-heading h1{font-size:1.5rem}.page-heading p{font-size:.82rem}.item-name{font-size:.94rem}.price{font-size:.92rem}.card-head h2,.card-title{font-size:1.05rem}.profile-kpis{grid-template-columns:1fr}.kpi-value{font-size:1.05rem}.btn{font-size:.88rem;padding:11px 14px}.btn-small{font-size:.78rem;padding:9px 10px}.order-top{align-items:flex-start}.order-bottom{align-items:flex-start;flex-direction:column}.actions{width:100%}.btn-small{flex:1;justify-content:center}}
+    .menu-list{display:block;max-height:640px;overflow:auto}.menu-category{margin:0 0 17px}.menu-category:last-child{margin-bottom:0}.menu-category-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 9px}.menu-category-head h3{margin:0;color:var(--espresso);font-size:.95rem;font-weight:700}.category-count{font: .78rem var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 7px}.menu-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu-category-grid .menu-item{min-width:0;align-items:center;padding:11px 10px;gap:7px}.menu-category-grid .item-info{gap:7px}.menu-category-grid .item-name{white-space:normal;line-height:1.3}.menu-category-grid .item-glyph{width:30px;height:30px}.menu-category-grid .item-right{gap:6px}.menu-category-grid .price{font-size:.88rem}.menu-category-grid .btn-add{width:31px;height:31px;flex:none}
+    .queue-list{display:flex;flex-direction:column;gap:16px;max-height:670px;overflow-y:auto;min-height:0;align-items:stretch}.order-card{display:flex;flex:0 0 auto;flex-direction:column;gap:10px;min-width:0;padding:16px 16px 15px 18px}.order-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-width:0}.order-customer{min-width:0;flex:1}.customer-id{min-width:0}.badge{flex:none}.order-items{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin:0;padding:0}.order-item-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:36px;padding:7px 10px;background:#fff}.order-item-row+.order-item-row{border-top:1px solid var(--line)}.order-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem;color:#56534d}.order-item-qty{flex:none;font:600 .8rem var(--mono);color:var(--espresso)}.order-bottom{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0}.order-amount{flex:none;margin:0;font-size:.9rem}.actions{display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0}.btn-small{flex:none;white-space:nowrap}.menu-category-grid .item-info>div{min-width:0}
+    @media(max-width:480px){.queue-list{gap:13px}.order-card{padding:13px 12px 13px 15px}.order-bottom{flex-direction:row;align-items:center}.actions{width:auto;flex-wrap:nowrap}.btn-small{flex:0 0 auto;padding:9px 10px;font-size:.76rem}.order-item-row{min-height:34px}.menu-category-grid{grid-template-columns:1fr}}
+    :root{--bg:#F6F3EE;--surface:#FFFFFF;--line:#E5DDD3;--espresso:#3B2314;--copper:#C86D3B;--amber:#8C580E;--amber-bg:#FFF0D2;--blue:#1E58B5;--blue-bg:#E8F0FF;--green:#137348;--green-bg:#E5F5EB;--neutral:#5F6670;--neutral-bg:#EEF0F2;--red:#A83E38;--red-bg:#FBEAE8;--shadow:0 3px 12px #3b23140a}
+    .grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.menu-list{max-height:720px}.menu-category-grid{gap:11px}.menu-category-grid .menu-item{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-height:115px;padding:15px;gap:9px;border-radius:7px}.menu-category-grid .item-info{width:100%;flex:1;align-items:flex-start;gap:10px}.menu-category-grid .item-info>div{min-width:0;flex:1}.menu-category-grid .item-name{font-weight:600;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;min-height:2.7em;font-size:1rem}.menu-category-grid .item-glyph{flex:none;width:34px;height:34px}.menu-category-grid .item-right{align-self:stretch;width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:8px}.menu-category-grid .price{font-size:1rem}.menu-item.selected{border:2px solid #C86D3B;background:#FFF9F5;padding:14px}.qty-control{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:5px;padding:3px;background:#fff}.qty-btn{width:29px;height:29px;padding:0;border:0;border-radius:4px;background:#F7F2EC;color:var(--espresso);font:600 1rem var(--mono);transition:background .15s,transform .15s}.qty-btn:hover{background:#F0E3D7}.qty-btn:active{transform:scale(.94)}.qty-value{min-width:16px;text-align:center;font:600 .85rem var(--mono);font-variant-numeric:tabular-nums;color:var(--espresso)}.menu-category.hot-coffee .menu-category-head h3{color:#9B5B16}.menu-category.hot-coffee .category-count{color:#89500D;border-color:#E8C58F;background:#FFF5E4}.menu-category.cold-coffee .menu-category-head h3{color:#17617A}.menu-category.cold-coffee .category-count{color:#14566E;border-color:#B8DCE6;background:#EFF9FC}.menu-category.hot-drink .menu-category-head h3{color:#963F3F}.menu-category.hot-drink .category-count{color:#843738;border-color:#E9BBBB;background:#FFF2F1}.menu-category.cold-drink .menu-category-head h3{color:#46724D}.menu-category.cold-drink .category-count{color:#3F6847;border-color:#C7DEC8;background:#F1F8F0}.badge-PENDING{background:#FFF0D2;color:#8C580E}.badge-PREPARING{background:#E8F0FF;color:#1E58B5}.badge-READY{background:#E5F5EB;color:#137348}.badge-COMPLETED{background:#EEF0F2;color:#5F6670}.kpi{border-top:3px solid #C86D3B}.kpi:nth-child(2){border-top-color:#3475C5}.kpi:nth-child(3){border-top-color:#26825A}.kpi:nth-child(4){border-top-color:#A96A24}.title-icon{background:#FFF0E6;color:#B85C2E}.card{border-radius:8px}.order-card{border-radius:7px}.order-card.pending:before{background:#D28B18}.order-card.preparing:before{background:#3475D0}.order-card.ready:before{background:#20844F}.order-card.completed:before{background:#858C94}
+    @media(max-width:1080px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+    @media(max-width:780px){.grid{grid-template-columns:1fr}}
+    @media(max-width:480px){.menu-category-grid{grid-template-columns:1fr}.menu-category-grid .menu-item{min-height:108px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
 </head>
 <body>
+  <header class="topnav">
+    <a class="brand" href="#" aria-label="coffeetag ana ekran"><span class="brandmark"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="11"/><path d="M7 8h34v32H7z" opacity=".45"/><text x="10" y="31" fill="currentColor" stroke="none" font-family="Inter, sans-serif" font-size="18" font-weight="800" letter-spacing="-1.5">CT</text><path d="M31 14c-5 3-7 7-6 12 1 4 4 7 9 8 2-5 2-9 0-13-1-3-2-5-3-7Z"/><path d="M26 27c3-3 5-6 7-10"/></svg></span><span><span class="brand-name">coffeetag</span><span class="brand-meta"><span class="brand-subtitle">Sipariş &amp; Barista Yönetimi</span></span></span></a>
+    <nav class="tabs" aria-label="Ana gezinme">
+      <button class="tab active" data-view="ordersView"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2l2.1 10.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.6L21 9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Operasyon & Sipariş</button>
+      <button class="tab" data-view="statsView"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg>Finansal Analiz</button>
+      <button class="tab" data-view="customerView"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Müşteri Profili</button>
+    </nav>
+    <div class="system-status" id="systemStatus" aria-live="polite"><span class="telemetry-state"><i class="pulse-dot"></i><span id="systemStatusText">Sistem kontrol ediliyor</span></span><span class="telemetry-divider">·</span><span class="latency" id="latencyText">-- ms</span></div>
+  </header>
+  <main class="shell">
 
-    <header>
-        <div class="brand">
-            <div class="brand-logo">☕</div>
-            <div class="brand-title">
-                <h1>coffeetag</h1>
-                <p>Akıllı Kahve Sipariş & Barista Takip Sistemi</p>
-            </div>
-        </div>
-        <div class="system-status">
-            <span class="pulse-dot"></span>
-            AWS EC2 & Docker Online
-        </div>
-    </header>
+    <section class="view active" id="ordersView">
+      <div class="page-heading"><div><div class="eyebrow">Sipariş akışı</div><h1>Operasyon merkezi</h1><p>Siparişleri ve barista kuyruğunu tek ekrandan yönetin.</p></div><div class="heading-meta"><i class="live-mini"></i>Anlık siparişler</div></div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-head"><h2 class="card-title"><span class="title-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2l2 10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l2-7H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span>Yeni sipariş</h2><span class="microcopy">Menü</span></div>
+          <label class="label" for="customerName">Müşteri adı soyadı</label>
+          <input id="customerName" class="input" type="text" maxlength="100" placeholder="Örn: Elif Güngören" autocomplete="name">
+          <div class="menu-list" id="menuList"><p class="empty">Menü yükleniyor...</p></div>
+          <div class="summary"><span>Sepet toplamı</span><strong><span id="cartTotal">0,00</span> TL</strong></div>
+          <button class="btn btn-primary checkout" id="checkoutButton">Siparişi oluştur</button>
+          <div id="trackingCard" class="tracking hidden" aria-live="polite"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2 class="card-title"><span class="title-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Barista sipariş kuyruğu</h2><span class="microcopy">Güncel kuyruk</span></div>
+          <div class="queue-list" id="orderQueue"><p class="empty">Siparişler yükleniyor…</p></div>
+        </article>
+      </div>
+    </section>
 
-    <div class="app-grid">
-        <!-- Müşteri Sipariş Paneli -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <span>🛒</span> Müşteri Sipariş Menüsü
-                </div>
-            </div>
+    <section class="view" id="statsView">
+      <div class="page-heading"><div><div class="eyebrow">Satış özeti</div><h1>Finansal analiz</h1><p>Gelir, açık siparişler ve ürün tercihleri.</p></div><div class="heading-meta">Güncel veriler</div></div>
+      <div class="kpis">
+        <article class="kpi"><span class="kpi-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><div class="kpi-label">Tamamlanan satış</div><div class="kpi-value" id="totalRevenue">—</div></article>
+        <article class="kpi"><span class="kpi-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="kpi-label">Aktif sipariş tutarı</div><div class="kpi-value" id="pendingRevenue">—</div></article>
+        <article class="kpi"><span class="kpi-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></span><div class="kpi-label">Toplam sipariş</div><div class="kpi-value" id="totalOrders">—</div></article>
+        <article class="kpi"><span class="kpi-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span><div class="kpi-label">Tamamlanan sipariş</div><div class="kpi-value" id="completedOrders">—</div></article>
+      </div>
+      <div class="stats-grid">
+        <article class="card"><div class="card-head"><h2 class="card-title">Gelir dağılımı</h2><span class="microcopy">Tutar durumu</span></div><div class="distribution" aria-label="Tamamlanan ve bekleyen tutar oranı"><span class="done" id="completedBar"></span><span class="active" id="pendingBar"></span></div><div class="legend"><span><i style="background:#54896a"></i>Tamamlanan gelir</span><span><i style="background:#d8a243"></i>Aktif sipariş</span></div><div class="revenue-line"><div class="revenue-label"><span>Tamamlanan</span><strong class="mono" id="completedBarLabel">—</strong></div><div class="revenue-track"><span id="completedTrack"></span></div></div><div class="revenue-line pending"><div class="revenue-label"><span>Bekleyen / aktif</span><strong class="mono" id="pendingBarLabel">—</strong></div><div class="revenue-track"><span id="pendingTrack"></span></div></div><p class="subtle" style="margin-top:16px">En çok sipariş edilen ürün</p><div id="topProduct" style="font-weight:700;color:var(--espresso)">—</div></article>
+        <article class="card"><div class="card-head"><h2>Son tamamlanan işlemler</h2><span class="subtle">Son 10 sipariş</span></div><div class="table-wrap"><table><thead><tr><th>Sipariş</th><th>Müşteri</th><th>Ürünler</th><th>Tutar</th></tr></thead><tbody id="recentCompleted"><tr><td colspan="4" class="empty">Rapor yükleniyor…</td></tr></tbody></table></div></article>
+      </div>
+    </section>
 
-            <div class="input-group">
-                <label class="input-label" for="customerName">Müşteri Adı Soyadı</label>
-                <input type="text" id="customerName" class="custom-input" placeholder="Örn: Elif Güngören" required />
-            </div>
+    <section class="view" id="customerView">
+      <div class="page-heading"><div><div class="eyebrow">Müşteri geçmişi</div><h1>Müşteri profili</h1><p>Sipariş geçmişi, tamamlanan harcama ve ürün tercihleri.</p></div><div class="heading-meta">Ad ile arama</div></div>
+      <article class="card">
+        <div class="card-head"><h2 class="card-title"><span class="title-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Müşteri kaydı ara</h2><span class="microcopy">Müşteri ara</span></div>
+        <div class="profile-top"><div><label class="label" for="customerSearch">Müşteri adı</label><input class="input" id="customerSearch" list="customerNames" placeholder="Ad veya soyad girin"><datalist id="customerNames"></datalist></div><button class="btn btn-primary" id="searchCustomer">Profili görüntüle</button></div>
+        <div id="profileResult" class="hidden"></div>
+      </article>
+    </section>
+  </main>
+  <div id="toast" class="toast hidden" role="status"></div>
 
-            <div class="menu-list" id="menuList">
-                <p style="text-align: center; color: var(--text-muted);">Menü yükleniyor...</p>
-            </div>
+  <script>
+    const API_URL = "/api";
+    const money = value => `${Number(value || 0).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2})} TL`;
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const cleanText = value => String(value ?? "").replace(/\p{Extended_Pictographic}/gu, "").trim();
+    const icons = {
+      coffee:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9Z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 5c1 1 1 2 0 3m4-4c1 1 1 2 0 3m4-3c1 1 1 2 0 3"/></svg>',
+      check:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>',
+      timer:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+      alert:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>',
+      empty:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9a3 3 0 0 1 6 0"/></svg>',
+      profile:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+    };
+    let cart = {};
+    let productsById = {};
+    let latestOrders = [];
+    let trackedOrderId = Number(localStorage.getItem("coffeetagTrackedOrder") || 0) || null;
+    let toastTimer;
 
-            <div class="cart-summary">
-                <span style="font-weight: 600; color: var(--text-muted);">Sepet Toplamı:</span>
-                <span class="total-price"><span id="cartTotal">0.00</span> TL</span>
-            </div>
+    function notify(message) {
+      const toast = document.getElementById("toast");
+      toast.innerHTML = `${icons.check}<span>${escapeHtml(message)}</span>`;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
 
-            <button class="btn-checkout" onclick="submitOrder()">Siparişi Tamamla & Gönder</button>
-        </div>
+    async function requestJson(path, options = {}) {
+      const response = await fetch(`${API_URL}${path}`, options);
+      if (!response.ok) throw new Error(`İstek başarısız (${response.status})`);
+      return response.json();
+    }
 
-        <!-- Barista Takip Paneli -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <span>📋</span> Barista Sipariş Kuyruğu
-                </div>
-                <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); background: var(--bg-main); padding: 4px 10px; border-radius: 12px;">Canlı Senkronize</span>
-            </div>
+    async function checkHealth() {
+      const started = performance.now();
+      const status = document.getElementById("systemStatus");
+      const label = document.getElementById("systemStatusText");
+      const latencyLabel = document.getElementById("latencyText");
+      try {
+        const result = await requestJson("/health");
+        latencyLabel.textContent = `${Math.round(performance.now() - started)} ms`;
+        const online = result.status === "online" && result.database === "connected";
+        status.classList.toggle("offline", !online);
+        label.textContent = online ? "Sistem Aktif" : "Sistem Beklemede";
+      } catch {
+        latencyLabel.textContent = `${Math.round(performance.now() - started)} ms`;
+        status.classList.add("offline");
+        label.textContent = "Sistem Erişilemiyor";
+      }
+    }
 
-            <div class="queue-list" id="orderQueue">
-                <p style="text-align: center; color: var(--text-muted);">Siparişler yükleniyor...</p>
-            </div>
-        </div>
-    </div>
+    function emptyState(message) {
+      return `<div class="empty">${icons.empty}<br>${escapeHtml(message)}</div>`;
+    }
 
-    <script>
-        const API_URL = "/api";
-        let cart = {};
+    async function fetchProducts() {
+      const menu = document.getElementById("menuList");
+      try {
+        const products = await requestJson("/products");
+        productsById = Object.fromEntries(products.map(product => [product.id, product]));
+        const categoryNames = ["Sıcak Kahveler", "Soğuk Kahveler", "Sıcak İçecekler", "Soğuk İçecekler"];
+        const grouped = new Map(categoryNames.map(name => [name, []]));
+        products.forEach(product => {
+          const category = cleanText(product.category);
+          if (!grouped.has(category)) grouped.set(category, []);
+          grouped.get(category).push(product);
+        });
+        const categoryClass = {"Sıcak Kahveler":"hot-coffee","Soğuk Kahveler":"cold-coffee","Sıcak İçecekler":"hot-drink","Soğuk İçecekler":"cold-drink"};
+        menu.innerHTML = products.length ? [...grouped].filter(([, items]) => items.length).map(([category, items]) => `
+          <section class="menu-category ${categoryClass[category] || ""}"><div class="menu-category-head"><h3>${escapeHtml(category)}</h3><span class="category-count">${items.length}</span></div><div class="menu-category-grid">${items.map(product => `
+            <div class="menu-item" data-product-card="${Number(product.id)}"><div class="item-info"><span class="item-glyph">${icons.coffee}</span><div><div class="item-name">${escapeHtml(cleanText(product.name))}</div></div></div><div class="item-right"><span class="price">${money(product.price)}</span><div class="qty-control"><button class="qty-btn" data-product-id="${Number(product.id)}" data-quantity-change="-1" aria-label="${escapeHtml(cleanText(product.name))} azalt">-</button><span class="qty-value" data-quantity-count="${Number(product.id)}">0</span><button class="qty-btn" data-product-id="${Number(product.id)}" data-quantity-change="1" aria-label="${escapeHtml(cleanText(product.name))} artır">+</button></div></div></div>`).join("")}</div></section>`).join("") : emptyState("Menüde ürün bulunmuyor.");
+      } catch {
+        menu.innerHTML = '<p class="empty">Menü yüklenemedi. Bağlantıyı kontrol edin.</p>';
+      }
+    }
 
-        async function fetchProducts() {
-            try {
-                const res = await fetch(`${API_URL}/products`);
-                const products = await res.json();
-                let html = "";
-                products.forEach(p => {
-                    html += `
-                        <div class="menu-item">
-                            <div class="item-info">
-                                <div class="item-name">${p.name}</div>
-                                <div class="item-cat">${p.category}</div>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                <div class="item-price">${p.price} TL</div>
-                                <button class="btn-add" onclick="addToCart(${p.id}, '${p.name}', ${p.price})">+</button>
-                            </div>
-                        </div>`;
-                });
-                document.getElementById("menuList").innerHTML = html;
-            } catch (err) {
-                document.getElementById("menuList").innerHTML = "<p style='color:red;'>Menü yüklenirken hata oluştu.</p>";
-            }
-        }
+    function renderCart() {
+      const total = Object.values(cart).reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+      document.getElementById("cartTotal").textContent = total.toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2});
+      Object.values(productsById).forEach(product => {
+        const quantity = cart[product.id]?.quantity || 0;
+        const count = document.querySelector(`[data-quantity-count="${product.id}"]`);
+        const card = document.querySelector(`[data-product-card="${product.id}"]`);
+        if (count) count.textContent = quantity;
+        if (card) card.classList.toggle("selected", quantity > 0);
+      });
+    }
 
-        function addToCart(id, name, price) {
-            if (!cart[id]) cart[id] = { id, name, price, quantity: 0 };
-            cart[id].quantity += 1;
-            updateCartTotal();
-        }
+    async function submitOrder() {
+      const customerName = document.getElementById("customerName").value.trim();
+      const items = Object.values(cart).filter(item => item.quantity > 0).map(item => ({product_id:item.id, quantity:item.quantity}));
+      if (!customerName) return notify("Lütfen adınızı girin.");
+      if (!items.length) return notify("Lütfen menüden en az bir ürün seçin.");
+      const button = document.getElementById("checkoutButton");
+      button.disabled = true;
+      try {
+        const result = await requestJson("/orders", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({customer_name:customerName, items})});
+        trackedOrderId = result.order_id;
+        localStorage.setItem("coffeetagTrackedOrder", String(trackedOrderId));
+        document.getElementById("customerName").value = "";
+        cart = {};
+        renderCart();
+        await fetchOrders();
+        notify(`Sipariş #${result.order_id} alındı. Kahveniz hazırlanıyor!`);
+      } catch (error) {
+        notify(error.message || "Sipariş iletilemedi. Lütfen tekrar deneyin.");
+      } finally {
+        button.disabled = false;
+      }
+    }
 
-        function updateCartTotal() {
-            let total = 0;
-            Object.values(cart).forEach(item => total += item.price * item.quantity);
-            document.getElementById("cartTotal").innerText = total.toFixed(2);
-        }
+    function statusLabel(status) {
+      return ({PENDING:"Bekliyor", PREPARING:"Hazırlanıyor", READY:"Hazır", COMPLETED:"Tamamlandı", CANCELLED:"İptal edildi"})[status] || status;
+    }
 
-        async function submitOrder() {
-            const customerName = document.getElementById("customerName").value.trim();
-            if (!customerName) { alert("Lütfen adınızı girin."); return; }
-            const items = Object.values(cart).filter(i => i.quantity > 0).map(i => ({ product_id: i.id, quantity: i.quantity }));
-            if (items.length === 0) { alert("Lütfen menüden en az bir ürün seçin."); return; }
+    function statusIcon(status) {
+      return ["READY","COMPLETED"].includes(status) ? icons.check : icons.timer;
+    }
 
-            const res = await fetch(`${API_URL}/orders`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ customer_name: customerName, items })
-            });
+    function renderTracking(orders) {
+      const card = document.getElementById("trackingCard");
+      const order = orders.find(item => item.id === trackedOrderId);
+      if (!trackedOrderId || !order) { card.classList.add("hidden"); return; }
+      if (order.status === "COMPLETED") {
+        card.classList.add("hidden");
+        localStorage.removeItem("coffeetagTrackedOrder");
+        trackedOrderId = null;
+        return;
+      }
+      card.classList.remove("hidden");
+      const orderCode = `#ORD-${String(order.id).padStart(4,"0")}`;
+      if (order.status === "READY") {
+        card.className = "tracking ready";
+        card.innerHTML = `<div class="tracking-top"><div style="display:flex;align-items:center;gap:9px"><span class="celebrate">${icons.check}</span><div><h3>Kahveniz hazır</h3><p>${orderCode} · ${escapeHtml(cleanText(order.customer_name))} · Teslim alabilirsiniz</p></div></div><span class="badge badge-READY">${statusIcon(order.status)}${statusLabel(order.status)}</span></div>`;
+        return;
+      }
+      if (order.status === "CANCELLED") {
+        card.className = "tracking";
+        card.innerHTML = `<div class="tracking-top"><div><h3>Sipariş iptal edildi</h3><p>${orderCode} · ${escapeHtml(cleanText(order.customer_name))}</p></div><span class="badge badge-CANCELLED">${icons.alert}İptal</span></div>`;
+        return;
+      }
+      const activeBefore = orders.filter(item => ["PENDING","PREPARING"].includes(item.status) && (item.created_at < order.created_at || (item.created_at === order.created_at && item.id < order.id))).length;
+      const step = order.status === "PREPARING" ? 2 : 1;
+      card.className = "tracking";
+      card.innerHTML = `<div class="tracking-top"><div><h3>Kahveniz hazırlanıyor</h3><p>${orderCode} · ${escapeHtml(cleanText(order.customer_name))} · Tahmini sıra: ${activeBefore + 1}</p></div><span class="badge badge-${order.status}">${statusIcon(order.status)}${statusLabel(order.status)}</span></div><div class="brew-scene" aria-label="Kahve demleniyor"><svg class="brew-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle class="ring-progress" cx="16" cy="16" r="12"/></svg><svg class="espresso-machine" viewBox="0 0 120 84" fill="none" stroke="#76523D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="steam-path" d="M44 27c-3-4 3-6 0-11m16 11c-3-4 3-6 0-11m16 11c-3-4 3-6 0-11"/><path d="M35 36h47v19a15 15 0 0 1-15 15H50a15 15 0 0 1-15-15V36Zm47 5h5a8 8 0 0 1 0 16h-6M40 43h37M31 75h59"/></svg></div><div class="progress"><span class="done"></span><span class="${step >= 2 ? "done" : ""}"></span><span></span></div>`;
+    }
 
-            if (res.ok) {
-                alert("Siparişiniz başarıyla alındı!");
-                cart = {};
-                document.getElementById("customerName").value = "";
-                updateCartTotal();
-                fetchOrders();
-            } else {
-                alert("Sipariş iletilirken bir hata oluştu.");
-            }
-        }
+    async function fetchOrders() {
+      try {
+        latestOrders = await requestJson("/orders");
+        const queue = document.getElementById("orderQueue");
+        queue.innerHTML = latestOrders.length ? latestOrders.map(order => {
+          const orderItems = (order.items || []).map(item => `<div class="order-item-row"><span class="order-item-name">${escapeHtml(cleanText(item.product_name))}</span><span class="order-item-qty">${Number(item.quantity)}x</span></div>`).join("");
+          const classStatus = String(order.status).toLowerCase();
+          let actions = "";
+          if (order.status === "PENDING") actions = `<button class="btn btn-small btn-prep" data-order="${Number(order.id)}" data-status="PREPARING">${icons.timer}Hazırla</button>`;
+          if (order.status === "PREPARING") actions = `<button class="btn btn-small btn-ready" data-order="${Number(order.id)}" data-status="READY">${icons.check}Hazır</button>`;
+          if (order.status === "READY") actions = `<button class="btn btn-small btn-complete" data-order="${Number(order.id)}" data-status="COMPLETED">${icons.check}Teslim Et</button>`;
+          const orderCode = `#ORD-${String(order.id).padStart(4,"0")}`;
+          return `<article class="order-card ${classStatus}"><div class="order-top"><div class="order-customer"><span class="order-id">${orderCode}</span><span class="customer-id">${escapeHtml(cleanText(order.customer_name))}</span></div><span class="badge badge-${classStatus.toUpperCase()}">${statusIcon(classStatus.toUpperCase())}${statusLabel(classStatus.toUpperCase())}</span></div><div class="order-items">${orderItems || `<div class="order-item-row"><span class="order-item-name">Ürün bilgisi yok</span></div>`}</div><div class="order-bottom"><span class="order-amount">${money(order.total_amount)}</span><div class="actions">${actions}</div></div></article>`;
+        }).join("") : emptyState("Henüz sipariş bulunmuyor.");
+        renderTracking(latestOrders);
+        renderCustomerNames(latestOrders);
+      } catch {
+        document.getElementById("orderQueue").innerHTML = emptyState("Sipariş kuyruğu yüklenemedi.");
+      }
+    }
 
-        async function fetchOrders() {
-            try {
-                const res = await fetch(`${API_URL}/orders`);
-                const orders = await res.json();
-                let html = "";
-                orders.forEach(o => {
-                    let itemsStr = o.items.map(i => `${i.product_name} x${i.quantity}`).join(", ");
-                    html += `
-                        <div class="order-card status-border-${o.status}">
-                            <div class="order-top">
-                                <span class="customer-id">#${o.id} — ${o.customer_name}</span>
-                                <span class="badge badge-${o.status}">${o.status}</span>
-                            </div>
-                            <div class="order-details">📦 ${itemsStr}</div>
-                            <div class="order-amount">Toplam: ${o.total_amount} TL</div>
-                            <div class="action-btns">
-                                ${o.status === 'PENDING' ? `<button class="btn-action btn-prep" onclick="updateStatus(${o.id}, 'PREPARING')">☕ Hazırlamaya Başla</button>` : ''}
-                                ${o.status === 'PREPARING' ? `<button class="btn-action btn-ready" onclick="updateStatus(${o.id}, 'READY')">✅ Hazır İşaretle</button>` : ''}
-                                ${o.status === 'READY' ? `<button class="btn-action btn-complete" onclick="updateStatus(${o.id}, 'COMPLETED')">🎉 Teslim Et & Tamamla</button>` : ''}
-                            </div>
-                        </div>`;
-                });
-                document.getElementById("orderQueue").innerHTML = html || "<p style='text-align:center; color: var(--text-muted);'>Henüz aktif sipariş bulunmuyor.</p>";
-            } catch (err) {
-                document.getElementById("orderQueue").innerHTML = "<p style='color:red;'>Siparişler yüklenemedi.</p>";
-            }
-        }
+    async function updateStatus(orderId, newStatus) {
+      try {
+        await requestJson(`/orders/${orderId}/status`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({status:newStatus})});
+        await fetchOrders();
+        await fetchStats();
+        notify(`Sipariş durumu: ${statusLabel(newStatus)}`);
+      } catch (error) { notify(error.message || "Sipariş durumu güncellenemedi."); }
+    }
 
-        async function updateStatus(orderId, newStatus) {
-            await fetch(`${API_URL}/orders/${orderId}/status`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status: newStatus })
-            });
-            fetchOrders();
-        }
+    async function fetchStats() {
+      try {
+        const stats = await requestJson("/stats");
+        document.getElementById("totalRevenue").textContent = money(stats.total_revenue);
+        document.getElementById("pendingRevenue").textContent = money(stats.pending_revenue);
+        document.getElementById("totalOrders").textContent = Number(stats.total_orders).toLocaleString("tr-TR");
+        document.getElementById("completedOrders").textContent = Number(stats.completed_orders).toLocaleString("tr-TR");
+        const total = Number(stats.total_revenue) + Number(stats.pending_revenue);
+        const completedRatio = total ? Number(stats.total_revenue) / total * 100 : 0;
+        const pendingRatio = total ? Number(stats.pending_revenue) / total * 100 : 0;
+        document.getElementById("completedBar").style.width = `${completedRatio}%`;
+        document.getElementById("pendingBar").style.width = `${pendingRatio}%`;
+        document.getElementById("completedBarLabel").textContent = money(stats.total_revenue);
+        document.getElementById("pendingBarLabel").textContent = money(stats.pending_revenue);
+        document.getElementById("completedTrack").style.width = `${completedRatio}%`;
+        document.getElementById("pendingTrack").style.width = `${pendingRatio}%`;
+        document.getElementById("topProduct").textContent = stats.top_product ? `${cleanText(stats.top_product.name)} · ${stats.top_product.quantity} adet` : "Henüz sipariş yok";
+        const rows = stats.recent_completed || [];
+        document.getElementById("recentCompleted").innerHTML = rows.length ? rows.map(order => `<tr><td class="mono">#ORD-${String(order.id).padStart(4,"0")}</td><td>${escapeHtml(cleanText(order.customer_name))}</td><td>${(order.items || []).map(item => `${escapeHtml(cleanText(item.product_name))} ×${Number(item.quantity)}`).join(", ")}</td><td class="mono">${money(order.total_amount)}</td></tr>`).join("") : `<tr><td colspan="4">${emptyState("Henüz tamamlanan sipariş yok.")}</td></tr>`;
+      } catch {
+        document.getElementById("recentCompleted").innerHTML = `<tr><td colspan="4">${emptyState("Finansal rapor yüklenemedi.")}</td></tr>`;
+      }
+    }
 
-        fetchProducts();
-        fetchOrders();
-        setInterval(fetchOrders, 3000);
-    </script>
+    function renderCustomerNames(orders) {
+      const names = [...new Set(orders.map(order => cleanText(order.customer_name)).filter(Boolean))].sort((a,b) => a.localeCompare(b, "tr"));
+      document.getElementById("customerNames").innerHTML = names.map(name => `<option value="${escapeHtml(name)}"></option>`).join("");
+    }
+
+    async function searchCustomer() {
+      const name = document.getElementById("customerSearch").value.trim();
+      const result = document.getElementById("profileResult");
+      if (!name) return notify("Aramak için müşteri adını yazın.");
+      try {
+        const data = await requestJson(`/customers/${encodeURIComponent(name)}`);
+        result.classList.remove("hidden");
+        const points = Math.floor(Number(data.total_spent) / 10);
+        const tier = points >= 300 ? "Gold" : points >= 100 ? "Silver" : "Bronze";
+        const ordersHtml = data.orders.length ? data.orders.map(order => `<article class="order-card ${String(order.status).toLowerCase()}" style="margin-top:9px"><div class="order-top"><div class="order-customer"><span class="order-id">#ORD-${String(order.id).padStart(4,"0")}</span><span class="subtle">${new Date(order.created_at).toLocaleString("tr-TR")}</span></div><span class="badge badge-${order.status}">${statusIcon(order.status)}${statusLabel(order.status)}</span></div><div class="order-details">${(order.items || []).map(item => `${escapeHtml(cleanText(item.product_name))} ×${Number(item.quantity)}`).join(", ") || "Ürün bilgisi yok"}</div><div class="order-amount">${money(order.total_amount)}</div></article>`).join("") : emptyState("Bu isimle eşleşen sipariş bulunamadı.");
+        const favoriteName = data.top_product?.name || "Henüz yok";
+        const favoriteCount = data.top_product?.quantity;
+        result.innerHTML = `<div class="profile-kpis"><div class="profile-kpi"><span class="subtle">Toplam sipariş</span><strong class="mono">${Number(data.total_orders)}</strong></div><div class="profile-kpi"><span class="subtle">Tamamlanan harcama</span><strong class="mono">${money(data.total_spent)}</strong></div><div class="profile-kpi"><span class="subtle">Sadakat seviyesi</span><strong>${tier} · ${points} puan</strong></div></div><p class="subtle" style="margin:0 0 14px">Her 10 TL tamamlanmış sipariş harcamasına 1 puan. Silver: 100+, Gold: 300+ puan.</p><div class="card-head"><h2 class="card-title">${icons.profile}${escapeHtml(cleanText(data.customer_name))} · En sevdiği</h2><span class="subtle">${escapeHtml(cleanText(favoriteName))}${favoriteCount ? ` (${Number(favoriteCount)} adet)` : ""}</span></div><h3 class="card-title" style="margin:0 0 9px">Son siparişler</h3>${ordersHtml}`;
+      } catch (error) { notify(error.message || "Müşteri profili alınamadı."); }
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(item => item.classList.toggle("active", item === tab));
+      document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === tab.dataset.view));
+      if (tab.dataset.view === "statsView") fetchStats();
+    }));
+    document.getElementById("menuList").addEventListener("click", event => {
+      const addButton = event.target.closest("[data-add-product]");
+      const quantityButton = event.target.closest("[data-quantity-change]");
+      if (!addButton && !quantityButton) return;
+      const productId = Number(addButton?.dataset.addProduct ?? quantityButton.dataset.productId);
+      const product = productsById[productId];
+      if (!product) return;
+      if (!cart[product.id]) cart[product.id] = {id:product.id, price:Number(product.price), quantity:0};
+      cart[product.id].quantity += addButton ? 1 : Number(quantityButton.dataset.quantityChange);
+      if (cart[product.id].quantity <= 0) delete cart[product.id];
+      renderCart();
+    });
+    document.getElementById("checkoutButton").addEventListener("click", submitOrder);
+    document.getElementById("orderQueue").addEventListener("click", event => {
+      const button = event.target.closest("[data-order]");
+      if (button) updateStatus(Number(button.dataset.order), button.dataset.status);
+    });
+    document.getElementById("searchCustomer").addEventListener("click", searchCustomer);
+    document.getElementById("customerSearch").addEventListener("keydown", event => { if (event.key === "Enter") searchCustomer(); });
+
+    fetchProducts();
+    fetchOrders();
+    checkHealth();
+    fetchStats();
+    setInterval(fetchOrders, 3000);
+    setInterval(checkHealth, 10000);
+    setInterval(fetchStats, 15000);
+  </script>
 </body>
 </html>
